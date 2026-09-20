@@ -1,6 +1,6 @@
 # Family Scorecard
 
-A family scorekeeper for Rummy and Phase 10. It supports two to six players, saved games, automatic dealer rotation, per-round winners, Rummy tiebreaks, Phase 10 phase tracking, round undo, and a shared Bo vs. Daylene Rummy record with wins and cumulative points.
+A family scorekeeper for Rummy and Phase 10. It supports two to six players, saved games, automatic dealer rotation, touch-friendly negative Rummy scores, per-round winners, Rummy tiebreaks, Phase 10 phase tracking, round undo, and a shared Bo vs. Daylene Rummy record with wins and cumulative points.
 
 ## Run locally
 

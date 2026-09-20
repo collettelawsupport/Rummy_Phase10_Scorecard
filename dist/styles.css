@@ -572,6 +572,10 @@ p {
   align-items: start;
 }
 
+.score-entry--rummy {
+  grid-template-columns: minmax(0, 1fr) 158px;
+}
+
 .score-entry__name {
   display: block;
   font-weight: 850;
@@ -596,6 +600,33 @@ p {
   font-size: 1.08rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+}
+
+.score-control {
+  width: 100%;
+}
+
+.score-control--signed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  gap: 7px;
+}
+
+.sign-toggle {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid #cbd6df;
+  border-radius: 11px;
+  color: var(--ink);
+  background: #eef2f6;
+  font-size: 0.9rem;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.sign-toggle:hover {
+  background: #e2e9ef;
 }
 
 .round-check {

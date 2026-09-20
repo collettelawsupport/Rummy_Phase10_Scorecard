@@ -443,18 +443,30 @@
           <span class="score-entry__name">${escapeHtml(player.name)}</span>
           ${isPhase ? `<span class="score-entry__phase">Currently on Phase ${player.phase}</span>` : ""}
         </label>
-        <input
-          class="score-input"
-          id="score-${player.id}"
-          name="score-${player.id}"
-          type="number"
-          inputmode="numeric"
-          step="1"
-          ${isPhase ? 'min="0"' : ""}
-          value="0"
-          aria-label="${escapeHtml(player.name)} round score"
-          required
-        />
+        <div class="score-control ${isPhase ? "" : "score-control--signed"}">
+          <input
+            class="score-input"
+            id="score-${player.id}"
+            name="score-${player.id}"
+            type="${isPhase ? "number" : "text"}"
+            inputmode="${isPhase ? "numeric" : "decimal"}"
+            ${isPhase ? 'step="1" min="0"' : 'pattern="-?[0-9]*"'}
+            value="0"
+            aria-label="${escapeHtml(player.name)} round score"
+            required
+          />
+          ${
+            isPhase
+              ? ""
+              : `<button
+                  class="sign-toggle"
+                  type="button"
+                  data-score-sign="${player.id}"
+                  aria-label="Toggle ${escapeHtml(player.name)} score between positive and negative"
+                  title="Change score sign"
+                >+/−</button>`
+          }
+        </div>
         ${
           isPhase
             ? `<label class="round-check phase-check">
@@ -920,6 +932,18 @@
   }
 
   app.addEventListener("click", (event) => {
+    const signToggle = event.target.closest("[data-score-sign]");
+    if (signToggle) {
+      const input = document.getElementById(`score-${signToggle.dataset.scoreSign}`);
+      if (!input) return;
+      const current = input.value.trim();
+      if (current.startsWith("-")) input.value = current.slice(1) || "0";
+      else input.value = current === "" ? "-" : `-${current}`;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      return;
+    }
+
     const tab = event.target.closest("[data-tab]");
     if (tab) {
       state.activeTab = tab.dataset.tab;
