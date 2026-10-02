@@ -841,6 +841,10 @@ p {
   font-weight: 850;
 }
 
+.field[hidden] {
+  display: none;
+}
+
 .field small {
   color: var(--muted);
   font-weight: 650;

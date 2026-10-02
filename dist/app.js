@@ -16,6 +16,8 @@
   const confirmDialog = document.getElementById("confirm-dialog");
   const playerInputs = document.getElementById("player-inputs");
   const firstDealer = document.getElementById("first-dealer");
+  const phaseModeField = document.getElementById("phase-mode-field");
+  const phaseModeSelect = document.getElementById("phase-mode");
   const setupError = document.getElementById("setup-error");
   const toast = document.getElementById("toast");
 
@@ -101,6 +103,14 @@
   function getActiveGame(type = state.activeTab) {
     const gameId = state.activeGameIdByType[type];
     return state.games.find((game) => game.id === gameId) || null;
+  }
+
+  function phaseModeFor(game) {
+    return game?.phaseMode === "automatic" ? "automatic" : "classic";
+  }
+
+  function phaseModeLabel(game) {
+    return phaseModeFor(game) === "automatic" ? "Everyone advances" : "Classic rules";
   }
 
   function showToast(message) {
@@ -253,7 +263,7 @@
             <p>${
               isRummy
                 ? "Add or subtract every round. If the leaders tie at 500 or more, the scorecard keeps only those players in a winner-take-all finish."
-                : "Track every player’s score and phase. At the end of each round, mark who completed their phase and the dealer moves automatically."
+                : "Choose Classic rules or let everyone advance after every hand. Scores, phases, round winners, and the dealer are all tracked for you."
             }</p>
             <button class="button button--primary" type="button" data-action="new-game">Start ${TYPES[type].label}</button>
           </div>
@@ -300,7 +310,9 @@
           <div>
             <p class="eyebrow">${TYPES[game.type].label} scorecard</p>
             <h1>${escapeHtml(game.name)}</h1>
-            <p class="game-heading__meta">Started ${formatDate(game.createdAt)} · ${game.players.length} players</p>
+            <p class="game-heading__meta">Started ${formatDate(game.createdAt)} · ${game.players.length} players${
+              game.type === "phase10" ? ` · ${phaseModeLabel(game)}` : ""
+            }</p>
           </div>
           <div class="game-actions">
             ${
@@ -413,16 +425,21 @@
     const activeIds = game.tieBreakPlayerIds.length ? game.tieBreakPlayerIds : game.players.map((player) => player.id);
     const activePlayers = game.players.filter((player) => activeIds.includes(player.id));
     const isPhase = game.type === "phase10";
+    const automaticPhases = isPhase && phaseModeFor(game) === "automatic";
 
     return `
       <form id="round-form" class="panel round-card">
         <div class="round-card__head">
           <h2>Round ${game.rounds.length + 1}</h2>
-          <span class="badge ${isPhase ? "" : "badge--muted"}">${isPhase ? "Phase check" : "Score entry"}</span>
+          <span class="badge ${isPhase ? "" : "badge--muted"}">${
+            automaticPhases ? "Everyone advances" : isPhase ? "Phase check" : "Score entry"
+          }</span>
         </div>
         <p class="round-card__hint">${
           isPhase
-            ? "Enter points left in each hand, then mark everyone who completed their current phase."
+            ? automaticPhases
+              ? "Enter each player’s points and choose who went out. Everyone advances to the next phase automatically."
+              : "Enter points left in each hand, then mark everyone who completed their current phase."
             : game.tieBreakPlayerIds.length
               ? "Enter this tiebreak round for the remaining players. Negative scores are allowed."
               : "Enter each player’s score for the round. Use a minus sign for deductions."
@@ -437,6 +454,7 @@
 
   function renderScoreEntry(game, player) {
     const isPhase = game.type === "phase10";
+    const automaticPhases = isPhase && phaseModeFor(game) === "automatic";
     return `
       <div class="score-entry ${isPhase ? "score-entry--phase" : "score-entry--rummy"}">
         <label for="score-${player.id}">
@@ -469,10 +487,14 @@
         </div>
         ${
           isPhase
-            ? `<label class="round-check phase-check">
+            ? `${
+                automaticPhases
+                  ? ""
+                  : `<label class="round-check phase-check">
                 <input name="phased-${player.id}" type="checkbox" />
                 <span>Yes, ${escapeHtml(player.name)} completed Phase ${player.phase}</span>
-              </label>
+              </label>`
+              }
               <label class="round-check went-out-check">
                 <input name="went-out-${player.id}" type="checkbox" />
                 <span>${escapeHtml(player.name)} went out this round</span>
@@ -530,7 +552,9 @@
               <div class="saved-game">
                 <div>
                   <p class="saved-game__name">${escapeHtml(game.name)}</p>
-                  <p class="saved-game__meta">${TYPES[game.type].label} · ${game.players.map((player) => escapeHtml(player.name)).join(", ")} · ${game.rounds.length} rounds</p>
+                  <p class="saved-game__meta">${TYPES[game.type].label}${
+                    game.type === "phase10" ? ` (${phaseModeLabel(game)})` : ""
+                  } · ${game.players.map((player) => escapeHtml(player.name)).join(", ")} · ${game.rounds.length} rounds</p>
                 </div>
                 <button class="button button--quiet button--small" type="button" data-resume-game="${game.id}">
                   ${game.status === "complete" ? "View" : "Resume"}
@@ -541,10 +565,12 @@
       </section>`;
   }
 
-  function openNewGame(type, seedNames = []) {
+  function openNewGame(type, seedNames = [], selectedPhaseMode = "automatic") {
     setupType = type;
     document.getElementById("new-game-title").textContent = `Start ${TYPES[type].label}`;
     document.getElementById("game-name").value = "";
+    phaseModeField.hidden = type !== "phase10";
+    phaseModeSelect.value = type === "phase10" ? selectedPhaseMode : "automatic";
     setupError.textContent = "";
     playerInputs.innerHTML = "";
     const names = seedNames.length ? seedNames : ["", ""];
@@ -606,6 +632,7 @@
     const game = {
       id: uid(),
       type: setupType,
+      phaseMode: setupType === "phase10" ? phaseModeSelect.value : null,
       name: customName || `${TYPES[setupType].label} · ${formatDate(now)}`,
       players,
       rounds: [],
@@ -661,7 +688,10 @@
       entries.push({
         playerId: player.id,
         score,
-        phased: game.type === "phase10" ? Boolean(document.querySelector(`[name="phased-${player.id}"]`)?.checked) : false,
+        phased:
+          game.type === "phase10"
+            ? phaseModeFor(game) === "automatic" || Boolean(document.querySelector(`[name="phased-${player.id}"]`)?.checked)
+            : false,
         wentOut: wentOutIds.includes(player.id),
       });
     }
@@ -826,7 +856,11 @@
   function rematch() {
     const game = getActiveGame();
     if (!game) return;
-    openNewGame(game.type, game.players.map((player) => player.name));
+    openNewGame(
+      game.type,
+      game.players.map((player) => player.name),
+      game.type === "phase10" ? phaseModeFor(game) : "automatic",
+    );
     document.getElementById("game-name").value = `${TYPES[game.type].label} rematch`;
   }
 
@@ -846,6 +880,7 @@
             return game
               ? {
                   type: game.type,
+                  phaseMode: game.type === "phase10" ? phaseModeFor(game) : null,
                   name: game.name,
                   status: game.status,
                   round: game.rounds.length + (game.status === "complete" ? 0 : 1),
@@ -862,7 +897,7 @@
           name: "save_scorecard_round",
           title: "Save scorecard round",
           description:
-            "Save one complete round for the visible game. Include every currently scoring player once; set phased for Phase 10 players who completed their phase.",
+            "Save one complete round for the visible game. Include every currently scoring player once; Classic Phase 10 games use phased to mark players who completed their phase.",
           inputSchema: {
             type: "object",
             properties: {
@@ -907,7 +942,7 @@
               return {
                 playerId: player.id,
                 score: item.score,
-                phased: game.type === "phase10" && item.phased === true,
+                phased: game.type === "phase10" && (phaseModeFor(game) === "automatic" || item.phased === true),
                 wentOut: item.wentOut === true,
               };
             });

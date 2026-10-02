@@ -32,6 +32,15 @@
           <input id="game-name" name="gameName" autocomplete="off" maxlength="48" placeholder="Friday night" />
         </label>
 
+        <label id="phase-mode-field" class="field" hidden>
+          <span>Phase rules</span>
+          <select id="phase-mode" name="phaseMode">
+            <option value="automatic">Everyone advances every hand</option>
+            <option value="classic">Classic — advance only when phased</option>
+          </select>
+          <small>Choose whether every player advances after each hand or only players who complete their phase.</small>
+        </label>
+
         <fieldset class="player-setup">
           <legend>Players in dealer order</legend>
           <p class="field-note">List everyone in seating order. The deal moves down this list after every round.</p>
