@@ -389,6 +389,10 @@ p {
   gap: 9px;
 }
 
+.game-actions a {
+  text-decoration: none;
+}
+
 .panel {
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -398,6 +402,96 @@ p {
 
 .scoreboard {
   overflow: hidden;
+}
+
+.scoresheet {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  scroll-margin-top: 80px;
+}
+
+.scoresheet h2 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  letter-spacing: -0.035em;
+}
+
+.scoresheet__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.scoresheet__scroll {
+  margin-top: 15px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.scoresheet table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoresheet :is(th, td) {
+  min-width: 6rem;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.scoresheet thead,
+.scoresheet tfoot {
+  background: #eef2f6;
+  font-weight: 850;
+}
+
+.scoresheet thead th {
+  max-width: 12rem;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.scoresheet thead th span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.scoresheet th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 4.25rem;
+  background: #eef2f6;
+}
+
+.scoresheet tfoot :is(th, td) {
+  border-bottom: 0;
+}
+
+.scoresheet__absent {
+  color: var(--muted);
+}
+
+.score-edit {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink-2);
+  background: #f9fafc;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.score-edit:hover {
+  border-color: var(--teal-dark);
+  background: #dff7f2;
 }
 
 .scoreboard__topline {

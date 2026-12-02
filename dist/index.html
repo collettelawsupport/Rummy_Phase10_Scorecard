@@ -79,11 +79,43 @@
           <h2>Restart this game?</h2>
         </div>
       </div>
-      <p>All rounds and scores on this scorecard will be cleared. Player order will stay the same.</p>
+      <p>All rounds and scores on this scorecard will be cleared. The remaining players will keep their seating order.</p>
       <div class="dialog__actions">
         <button class="button button--quiet" type="button" data-close-dialog="confirm-dialog">Keep playing</button>
         <button id="confirm-restart" class="button button--danger" type="button">Restart game</button>
       </div>
+    </dialog>
+
+    <dialog id="edit-score-dialog" class="dialog dialog--confirm" aria-labelledby="edit-score-title">
+      <form id="edit-score-form" method="dialog">
+        <div class="dialog__header">
+          <h2 id="edit-score-title">Edit score</h2>
+        </div>
+        <p id="edit-score-context"></p>
+        <div id="edit-score-control"></div>
+        <p id="edit-score-error" class="form-error" role="alert"></p>
+        <div class="dialog__actions">
+          <button class="button button--quiet" type="button" data-close-dialog="edit-score-dialog">Cancel</button>
+          <button class="button button--primary" type="submit">Save score</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="remove-player-dialog" class="dialog dialog--confirm" aria-labelledby="remove-player-title">
+      <form id="remove-player-form" method="dialog">
+        <div class="dialog__header">
+          <h2 id="remove-player-title">Remove player</h2>
+        </div>
+        <p>Past scores stay on the scoresheet. This player will sit out the rest of this game.</p>
+        <label class="field">
+          <span>Player to remove</span>
+          <select id="remove-player-select" required></select>
+        </label>
+        <div class="dialog__actions">
+          <button class="button button--quiet" type="button" data-close-dialog="remove-player-dialog">Cancel</button>
+          <button class="button button--danger" type="submit">Remove player</button>
+        </div>
+      </form>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
